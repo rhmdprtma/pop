@@ -3,24 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Link Aman - Anti Mental Iklan</title>
+<title>Link Aman - by Tama-ID</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Arial, sans-serif; background: #0f172a; color: white; }
-  .top { padding: 12px; background: #1e293b; position: sticky; top: 0; z-index: 99; }
-  .top h1 { font-size: 17px; text-align: center; }
-  .top p { font-size: 12px; text-align: center; color: #94a3b8; margin-top: 3px; }
-  .box { display: flex; gap: 8px; margin-top: 10px; }
-  .box input { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 14px; }
-  .box button { padding: 12px 16px; border: none; border-radius: 10px; background: #22c55e; color: white; font-weight: 800; }
+  body { font-family: 'Poppins', Arial, sans-serif; background: #050816; color: white; }
+  
+  /* HEADER */
+  .top { 
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    padding: 12px 12px 14px; 
+    position: sticky; top: 0; z-index: 99;
+    border-bottom: 1px solid #334155;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .by-tama {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px; letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #22c55e, #00d4ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-weight: 700; text-transform: uppercase;
+  }
+  .by-tama span { font-size: 9px; opacity: .7; color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
+  .live { font-size: 10px; background: #22c55e22; border: 1px solid #22c55e55; color: #22c55e; padding: 4px 8px; border-radius: 20px; font-weight: 700; }
+  .live i { display: inline-block; width: 7px; height: 7px; background: #22c55e; border-radius: 50%; margin-right: 4px; animation: kedip 1s infinite; }
+  @keyframes kedip { 0%,100%{opacity:1} 50%{opacity:.2} }
+  .top h1 { font-size: 18px; text-align: center; font-weight: 800; letter-spacing: .3px; }
+  .top h1 span { color: #22c55e; }
+  .top p { font-size: 11px; text-align: center; color: #94a3b8; margin-top: 4px; }
+
+  .box { display: flex; gap: 8px; margin-top: 12px; }
+  .box input { flex: 1; padding: 13px 14px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 14px; outline: none; }
+  .box input:focus { border-color: #22c55e; box-shadow: 0 0 0 2px #22c55e33; }
+  .box button { padding: 13px 20px; border: none; border-radius: 12px; background: linear-gradient(135deg,#22c55e,#16a34a); color: white; font-weight: 800; font-size: 14px; }
+
   .bar { display: flex; gap: 8px; margin-top: 10px; }
-  .bar button { flex: 1; padding: 10px; border-radius: 9px; border: none; font-weight: 700; font-size: 13px; }
-  .kembali { background: #f59e0b; color: white; }
-  .blokir { background: #ef4444; color: white; }
-  .status { margin-top: 8px; font-size: 12px; text-align: center; background: #0f172a; padding: 8px; border-radius: 8px; border: 1px solid #334155; }
+  .bar button { flex: 1; padding: 11px 6px; border-radius: 11px; border: none; font-weight: 700; font-size: 12px; color: white; }
+  .btn-video { background: linear-gradient(135deg,#3b82f6,#1d4ed8); box-shadow: 0 4px 15px #3b82f633; }
+  .btn-awal { background: linear-gradient(135deg,#f59e0b,#d97706); }
+  .btn-blokir { background: linear-gradient(135deg,#ef4444,#b91c1c); }
+
+  .status { margin-top: 10px; font-size: 11px; text-align: center; background: #020617aa; padding: 9px; border-radius: 10px; border: 1px solid #1e293b; line-height: 1.6; }
   .status b { color: #22c55e; }
-  iframe { width: 100%; height: calc(100vh - 175px); border: none; background: white; }
-  .warning { display: none; background: #ef4444; color: white; text-align: center; padding: 10px; font-size: 13px; font-weight: 700; }
+  .status .last { color: #60a5fa; word-break: break-all; }
+
+  iframe { width: 100%; height: calc(100vh - 205px); border: none; background: #fff; }
+  .warning { display: none; background: linear-gradient(90deg,#ef4444,#dc2626); color: white; text-align: center; padding: 11px; font-size: 13px; font-weight: 700; position: sticky; top: 0; z-index: 100; }
 </style>
 </head>
 <body>
@@ -28,41 +57,79 @@
 <div class="warning" id="warning">⛔ REDIRECT KE IKLAN DIBLOKIR!</div>
 
 <div class="top">
-  <h1>🛡️ LINK AMAN - ANTI MENTAL KE IKLAN</h1>
-  <p>Paste link di bawah, atau langsung kebuka otomatis kalo udah di-setting</p>
+  <div class="brand-row">
+    <div class="by-tama">✦ by Tama-ID <span>• v2.0</span></div>
+    <div class="live"><i></i> PROTEKSI AKTIF</div>
+  </div>
+
+  <h1>🛡️ LINK <span>AMAN</span> - ANTI MENTAL IKLAN</h1>
+  <p>Auto balik ke video terakhir lu kalo kena mental iklan</p>
+
   <div class="box">
     <input id="inputLink" placeholder="Paste link di sini...">
     <button onclick="buka()">BUKA</button>
   </div>
+
   <div class="bar">
-    <button class="kembali" onclick="kembaliAwal()">↩️ KEMBALI KE SITUS AWAL</button>
-    <button class="blokir" onclick="blokirPopup()">🚫 BLOKIR: <span id="statusBlokir">ON</span></button>
+    <button class="btn-video" onclick="balikKeVideo()">↩️ BALIK KE VIDEO</button>
+    <button class="btn-awal" onclick="kembaliAwal()">🏠 SITUS AWAL</button>
+    <button class="btn-blokir" onclick="blokirPopup()">🚫 <span id="statusBlokir">ON</span></button>
   </div>
-  <div class="status">Situs awal: <b id="situsAwal">Belum ada</b> | Diblokir: <b id="jumlahBlokir">0</b> kali</div>
+
+  <div class="status">
+    Situs awal: <b id="situsAwal">Belum ada</b><br>
+    Terakhir nonton: <span class="last" id="terakhirNonton">-</span> | Diblokir: <b id="jumlahBlokir">0</b> kali
+  </div>
 </div>
 
 <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
 
 <script>
-  // ============================================
   // 👇 LU PASTE LINK LU DI SINI BUNG, DI ANTARA TANDA ' '
-  // Contoh: let situsAwal = 'https://contoh.com';
-  // ============================================
-  let situsAwal = 'https://github.com/rhmdprtma/download';
+  let situsAwal = '';
 
+  let terakhirNonton = '';
+  let riwayat = [];
   let jumlahBlokir = 0;
   let blokirAktif = true;
   const frame = document.getElementById('frame');
   const warning = document.getElementById('warning');
+
+  function updateUI() {
+    document.getElementById('situsAwal').innerText = situsAwal || 'Belum ada';
+    document.getElementById('terakhirNonton').innerText = terakhirNonton || '-';
+    document.getElementById('jumlahBlokir').innerText = jumlahBlokir;
+  }
+
+  function simpanRiwayat(url) {
+    if (!url) return;
+    // Jangan simpen kalo itu iklan / domain aneh
+    if (url.includes('ads') || url.includes('pop') || url.includes('doubleclick')) return;
+    if (terakhirNonton !== url) {
+      riwayat.push(terakhirNonton);
+      if (riwayat.length > 10) riwayat.shift();
+      terakhirNonton = url;
+      localStorage.setItem('terakhirNonton', url);
+      updateUI();
+    }
+  }
 
   function buka() {
     let link = document.getElementById('inputLink').value.trim();
     if (!link) { alert('Paste dulu linknya bung!'); return; }
     if (!link.startsWith('http')) link = 'https://' + link;
     situsAwal = link;
-    document.getElementById('situsAwal').innerText = situsAwal;
+    simpanRiwayat(link);
     localStorage.setItem('situsAwalAman', situsAwal);
     frame.src = situsAwal;
+    updateUI();
+  }
+
+  // INI FITUR BARU YANG LU MAU BUNG
+  function balikKeVideo() {
+    if (!terakhirNonton) { alert('Belum ada riwayat video bung!'); return; }
+    frame.src = terakhirNonton;
+    tandaiInfo('Balik ke video terakhir: ' + terakhirNonton);
   }
 
   function kembaliAwal() {
@@ -75,13 +142,22 @@
     document.getElementById('statusBlokir').innerText = blokirAktif ? 'ON' : 'OFF';
   }
 
+  function tandaiInfo(pesan) {
+    warning.style.display = 'block';
+    warning.style.background = '#3b82f6';
+    warning.innerText = '↩️ ' + pesan;
+    setTimeout(() => { warning.style.display = 'none'; warning.style.background = ''; }, 2500);
+  }
+
   function tandaiBlokir(pesan) {
     jumlahBlokir++;
-    document.getElementById('jumlahBlokir').innerText = jumlahBlokir;
     warning.style.display = 'block';
-    warning.innerText = '⛔ ' + pesan + ' DIBLOKIR! Balik ke situs awal...';
+    warning.innerText = '⛔ ' + pesan + ' DIBLOKIR! Balik ke video...';
     setTimeout(() => { warning.style.display = 'none'; }, 3000);
-    if (situsAwal) frame.src = situsAwal;
+    // Langsung balikin ke video terakhir, bukan ke situs awal aja
+    if (terakhirNonton) frame.src = terakhirNonton;
+    else if (situsAwal) frame.src = situsAwal;
+    updateUI();
   }
 
   window.open = function(url) {
@@ -89,20 +165,36 @@
     return null;
   };
 
-  // Kalo buka pake ?url=...
+  // Cek tiap 2 detik, kalo frame pindah ke iklan, balikin otomatis
+  setInterval(() => {
+    try {
+      const cur = frame.contentWindow.location.href;
+      if (cur && cur !== 'about:blank' && !cur.includes(situsAwal)) {
+        // Kalo beda domain jauh, anggap iklan
+        if (situsAwal && !cur.includes(new URL(situsAwal).hostname)) {
+          tandaiBlokir('Mental ke ' + cur);
+        }
+      }
+    } catch(e) { /* iframe beda domain gak bisa dibaca, wajar */ }
+  }, 2000);
+
+  // Support ?url=
   const params = new URLSearchParams(location.search);
   const urlParam = params.get('url');
   if (urlParam) {
     document.getElementById('inputLink').value = urlParam;
     situsAwal = urlParam;
+    simpanRiwayat(urlParam);
   }
 
-  // Kalo situsAwal udah diisi di atas, langsung buka otomatis
+  const savedTerakhir = localStorage.getItem('terakhirNonton');
+  if (savedTerakhir) terakhirNonton = savedTerakhir;
+
   if (situsAwal) {
     document.getElementById('inputLink').value = situsAwal;
-    document.getElementById('situsAwal').innerText = situsAwal;
     frame.src = situsAwal;
   }
+  updateUI();
 </script>
 </body>
 </html>
