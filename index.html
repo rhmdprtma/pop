@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
 <meta name="description" content="Link Aman by Tama-ID - pembuka link dengan pembatasan pop-up dan filter domain tujuan.">
-<title>LINK AMAN V3.1 - Tama-ID</title>
+<title>LINK AMAN V3.2 - Tama-ID</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
@@ -169,12 +169,12 @@ h1 span { color:var(--green); }
 
 <header class="top">
   <div class="brand-row">
-    <div class="brand">✦ TAMA-ID <span class="version">/ LINK AMAN V3.1</span></div>
+    <div class="brand">✦ TAMA-ID <span class="version">/ LINK AMAN V3.2</span></div>
     <div class="live"><i class="dot"></i> SIAP DIGUNAKAN</div>
   </div>
 
   <h1>🛡️ LINK <span>AMAN</span></h1>
-  <p class="subtitle">Smart Link Protection • Secure Navigation</p>
+  <p class="subtitle">Smart Link Protection • Auto-Bounce • Secure Navigation</p>
 
   <form class="search" id="urlForm">
     <input id="inputLink" type="text" placeholder="Masukkan link website..." autocomplete="url" autocapitalize="none" spellcheck="false" aria-label="Alamat website">
@@ -197,7 +197,7 @@ h1 span { color:var(--green); }
     <div class="status-item">SITUS AWAL<strong id="homeStatus">Belum ada</strong></div>
     <div class="status-item">LINK SEKARANG<strong class="blue" id="currentStatus">Belum ada</strong></div>
     <div class="status-item">JUMLAH RIWAYAT<strong id="historyStatus">0 link</strong></div>
-    <div class="status-item">URL DITOLAK<strong class="red" id="blockedStatus">0 kali</strong></div>
+    <div class="status-item">URL DITOLAK / MENTAL<strong class="red" id="blockedStatus">0 kali</strong></div>
   </div>
 
   <div class="message" id="message" role="status" aria-live="polite"></div>
@@ -214,6 +214,8 @@ h1 span { color:var(--green); }
     Sandbox membatasi kemampuan halaman yang dimuat.
     Jangan menambahkan allow-popups atau allow-top-navigation
     kecuali memang memahami konsekuensi keamanannya.
+    V3.2: allow-scripts tetap dipertahankan agar situs tetap bisa dipakai,
+    tapi navigasi liar akan ditendang balik oleh Auto-Bounce.
   -->
   <iframe
     id="frame"
@@ -225,7 +227,7 @@ h1 span { color:var(--green); }
   </iframe>
 </main>
 
-<footer class="footer">SECURED NAVIGATION • DEVELOPED BY <span>TAMA-ID</span></footer>
+<footer class="footer">SECURED NAVIGATION • AUTO-BOUNCE ACTIVE • DEVELOPED BY <span>TAMA-ID</span></footer>
 
 <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
   <section class="modal">
@@ -246,9 +248,12 @@ h1 span { color:var(--green); }
 "use strict";
 
 /*
- * LINK AMAN V3.1 - TAMA-ID
+ * LINK AMAN V3.2 - TAMA-ID - AUTO BOUNCE EDITION
  * Catatan: filter di halaman ini memeriksa URL tujuan utama.
- * Ini bukan pemblokir semua request iklan di dalam website.
+ * V3.2 menambahkan Auto-Bounce: jika iframe tiba-tiba load sendiri
+ * padahal pengguna tidak menekan tombol apa-apa, itu dianggap
+ * navigasi liar (iklan / redirect) dan akan ditendang balik
+ * ke URL terakhir yang aman.
  */
 
 const $ = (id) => document.getElementById(id);
@@ -259,10 +264,10 @@ const empty = $("empty");
 const historyModal = $("historyModal");
 
 const STORAGE = {
-  home: "tama_v31_home",
-  history: "tama_v31_history",
-  blocked: "tama_v31_blocked",
-  filter: "tama_v31_filter"
+  home: "tama_v32_home",
+  history: "tama_v32_history",
+  blocked: "tama_v32_blocked",
+  filter: "tama_v32_filter"
 };
 
 const AD_DOMAINS = [
@@ -286,6 +291,10 @@ let blockedCount = 0;
 let filterActive = true;
 let messageTimer = null;
 let pendingNavigation = false;
+
+// V3.2 - AUTO BOUNCE STATE
+let bounceCount = 0;
+let lastBounceTime = 0;
 
 function storageGet(key, fallback) {
   try {
@@ -365,7 +374,7 @@ function updateUI() {
   $("homeStatus").textContent = shortHost(homeURL);
   $("currentStatus").textContent = shortHost(currentURL());
   $("historyStatus").textContent = historyEntries.length + " link";
-  $("blockedStatus").textContent = blockedCount + " kali";
+  $("blockedStatus").textContent = (blockedCount + bounceCount) + " kali";
 
   $("backBtn").disabled = historyIndex <= 0;
   $("forwardBtn").disabled = historyIndex < 0 || historyIndex >= historyEntries.length - 1;
@@ -634,6 +643,7 @@ function restoreState() {
 
   const last = currentURL();
   if (last && !(filterActive && isBlockedDomain(last))) {
+    pendingNavigation = true;
     input.value = last;
     empty.style.display = "none";
     frame.src = last;
@@ -663,12 +673,38 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && historyModal.classList.contains("open")) closeHistory();
 });
 
-// Load hanya memberi tahu bahwa dokumen iframe selesai memicu event load.
-// Karena lintas domain, alamat dan redirect di dalam iframe tidak dapat dibaca.
+// V3.2 - AUTO BOUNCE LOGIC
+// Karena lintas domain kita tidak bisa membaca URL di dalam iframe,
+// tapi kita bisa mendeteksi KAPAN iframe load tanpa perintah kita.
+// Kalau pendingNavigation = false tapi iframe tiba-tiba load,
+// berarti situs di dalam mencoba mental sendiri ke iklan.
+// Langsung tendang balik ke URL aman terakhir.
 frame.addEventListener("load", () => {
+  // 1. Kalau ini navigasi resmi dari pengguna, aman, lanjutkan.
   if (pendingNavigation) {
     pendingNavigation = false;
     empty.style.display = "none";
+    return;
+  }
+
+  // 2. Kalau load dadakan tanpa perintah, anggap iklan mental.
+  const now = Date.now();
+  const safeURL = currentURL();
+
+  // Kasih jeda 800ms biar tidak infinite loop kalau situsnya bandel banget
+  if (safeURL && now - lastBounceTime > 800) {
+    lastBounceTime = now;
+    bounceCount++;
+    updateUI();
+
+    showMessage("Iklan nakal ketahuan mental! Dibalikkan lagi 🛡️", true);
+
+    // Paksa balik ke URL aman. Kosongkan dulu biar benar-benar ke-reset.
+    frame.removeAttribute("src");
+    setTimeout(() => {
+      pendingNavigation = true;
+      frame.src = safeURL;
+    }, 50);
   }
 });
 
