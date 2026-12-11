@@ -4,268 +4,519 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
-<meta name="description" content="Link Aman by Tama-ID - pembuka link dengan pembatasan pop-up dan filter domain tujuan.">
-<title>LINK AMAN V3.1 - Tama-ID</title>
+<meta name="description" content="LINK AMAN V4.0 by Tama-ID - Safari Link Launcher">
+<title>LINK AMAN V4.0 | TAMA-ID</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root {
-  color-scheme: dark;
-  --bg:#070b18; --panel:#10182b; --panel2:#0c1425;
-  --green:#22e69a; --blue:#38bdf8; --red:#fb535d;
-  --text:#f1f5f9; --muted:#8795ad; --border:#24334a;
+  --bg:#070b18;
+  --panel:#10182b;
+  --panel2:#0c1425;
+  --green:#22e69a;
+  --blue:#38bdf8;
+  --red:#fb535d;
+  --text:#f1f5f9;
+  --muted:#8795ad;
+  --border:#24334a;
 }
-* { box-sizing:border-box; margin:0; padding:0; }
-html,body { width:100%; height:100%; }
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
 body {
-  min-height:100%; overflow:hidden; display:flex; flex-direction:column;
-  font-family:'Poppins',Arial,sans-serif; color:var(--text);
-  background:radial-gradient(ellipse at top left,#14254a 0%,transparent 42%),var(--bg);
+  min-height:100vh;
+  font-family:'Poppins',sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at top left,#14254a 0%,transparent 45%),
+    var(--bg);
+  padding:
+    max(16px,env(safe-area-inset-top))
+    14px
+    max(18px,env(safe-area-inset-bottom));
 }
-button,input { font:inherit; }
-button { cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-button:disabled { opacity:.4; cursor:not-allowed; }
+
+button,input {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.container {
+  width:100%;
+  max-width:680px;
+  margin:auto;
+}
+
 .top {
-  position:relative; z-index:5; flex:0 0 auto;
-  padding:12px 13px 10px; padding-top:max(12px,env(safe-area-inset-top));
-  background:rgba(10,17,34,.98); border-bottom:1px solid var(--border);
-  box-shadow:0 8px 28px #0006; max-height:58vh; overflow-y:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
 }
-.brand-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+
 .brand {
-  font-family:'Orbitron',sans-serif; font-size:12px; letter-spacing:1.2px; font-weight:800;
-  background:linear-gradient(90deg,var(--green),var(--blue));
-  color:transparent; background-clip:text; -webkit-background-clip:text;
+  font-family:'Orbitron',sans-serif;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:var(--green);
 }
-.version { color:var(--muted); font:600 9px 'Poppins',sans-serif; letter-spacing:0; }
-.live {
-  display:flex; align-items:center; gap:6px; white-space:nowrap;
-  color:var(--green); background:#22e69a12; border:1px solid #22e69a40;
-  padding:5px 9px; border-radius:30px; font-size:9px; font-weight:700;
+
+.version {
+  color:var(--muted);
+  font-size:10px;
+  font-family:'Poppins',sans-serif;
 }
-.dot { width:7px; height:7px; background:var(--green); border-radius:50%; box-shadow:0 0 10px var(--green); animation:pulse 1.5s infinite; }
-@keyframes pulse { 50% { opacity:.35; } }
-h1 { text-align:center; font-size:19px; font-weight:800; letter-spacing:.2px; }
-h1 span { color:var(--green); }
-.subtitle { text-align:center; font-size:10px; color:var(--muted); margin-top:3px; }
-.search { display:flex; gap:8px; margin-top:12px; }
-.search input {
-  flex:1; min-width:0; height:44px; padding:0 13px; border-radius:11px;
-  border:1px solid var(--border); outline:none; background:var(--panel2);
-  color:white; font-size:12px; transition:.2s;
+
+.status {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--green);
+  font-size:10px;
+  font-weight:700;
+  border:1px solid #22e69a44;
+  background:#22e69a12;
+  border-radius:30px;
+  padding:7px 10px;
 }
-.search input:focus { border-color:var(--green); box-shadow:0 0 0 3px #22e69a17; }
-.search button {
-  border:0; border-radius:11px; padding:0 17px;
-  background:linear-gradient(135deg,#22e69a,#0ca878); color:#041b13;
-  font-size:12px; font-weight:800; box-shadow:0 4px 15px #22e69a22;
+
+.dot {
+  width:7px;
+  height:7px;
+  background:var(--green);
+  border-radius:50%;
+  box-shadow:0 0 10px var(--green);
 }
-.buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-top:9px; }
-.btn {
-  min-width:0; min-height:38px; border:1px solid transparent; border-radius:10px;
-  color:white; font-size:10px; font-weight:700; padding:7px 3px; transition:.2s;
+
+.hero {
+  text-align:center;
+  margin:30px 0 24px;
 }
-.btn:active,.search button:active,.extra:active { transform:scale(.97); }
-.back { background:#2563eb22; border-color:#3b82f655; }
-.forward { background:#0ea5e922; border-color:#38bdf855; }
-.home { background:#f59e0b20; border-color:#f59e0b55; }
-.filter { background:#22e69a18; border-color:#22e69a55; color:var(--green); }
-.filter.off { background:#fb535d18; border-color:#fb535d55; color:#fb777e; }
-.extra-buttons { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:7px; }
-.extra {
-  border:1px solid var(--border); border-radius:9px; padding:8px;
-  background:#162238; color:#cbd5e1; font-size:10px; font-weight:600;
+
+.shield {
+  width:75px;
+  height:75px;
+  margin:0 auto 15px;
+  display:grid;
+  place-items:center;
+  border-radius:24px;
+  font-size:36px;
+  background:linear-gradient(145deg,#153b38,#10233a);
+  border:1px solid #22e69a55;
+  box-shadow:0 0 35px #22e69a17;
 }
-.status-panel {
-  margin-top:9px; padding:9px 10px; border:1px solid var(--border);
-  border-radius:10px; background:#080f20; display:grid;
-  grid-template-columns:1fr 1fr; gap:7px 10px;
+
+h1 {
+  font-family:'Orbitron',sans-serif;
+  font-size:25px;
+  letter-spacing:2px;
 }
-.status-item { min-width:0; font-size:9px; color:var(--muted); }
-.status-item strong {
-  display:block; color:var(--green); font-size:10px; font-weight:600;
-  margin-top:2px; overflow-wrap:anywhere;
+
+h1 span {
+  color:var(--green);
 }
-.status-item .blue { color:var(--blue); }
-.status-item .red { color:#fb777e; }
+
+.subtitle {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:8px;
+}
+
+.card {
+  background:linear-gradient(145deg,#121d32,#0c1425);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:17px;
+  margin-bottom:14px;
+  box-shadow:0 12px 35px #0003;
+}
+
+.card-title {
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:13px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.input-wrap {
+  display:flex;
+  gap:8px;
+}
+
+input {
+  width:100%;
+  min-width:0;
+  height:47px;
+  border:1px solid var(--border);
+  outline:none;
+  border-radius:11px;
+  background:var(--panel2);
+  color:white;
+  padding:0 12px;
+  font-size:12px;
+}
+
+input:focus {
+  border-color:var(--green);
+  box-shadow:0 0 0 3px #22e69a15;
+}
+
+.primary {
+  flex-shrink:0;
+  border:0;
+  border-radius:11px;
+  padding:0 16px;
+  background:linear-gradient(135deg,#22e69a,#0ca878);
+  color:#041b13;
+  font-size:11px;
+  font-weight:800;
+}
+
+.primary:active,.secondary:active {
+  transform:scale(.97);
+}
+
+.secondary {
+  border:1px solid var(--border);
+  background:#17243a;
+  color:#dbeafe;
+  border-radius:10px;
+  padding:11px;
+  font-size:10px;
+  font-weight:700;
+}
+
+.actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:11px;
+}
+
+.action-green {
+  border-color:#22e69a55;
+  color:var(--green);
+  background:#22e69a12;
+}
+
+.action-blue {
+  border-color:#38bdf855;
+  color:var(--blue);
+  background:#38bdf812;
+}
+
+.action-red {
+  border-color:#fb535d55;
+  color:#ff9298;
+  background:#fb535d12;
+}
+
+.note {
+  padding:12px;
+  border-radius:11px;
+  background:#22e69a0b;
+  border:1px solid #22e69a30;
+  color:#a7f3d0;
+  font-size:10px;
+  line-height:1.7;
+  margin-top:13px;
+}
+
+.warning {
+  padding:12px;
+  border-radius:11px;
+  background:#fb535d0c;
+  border:1px solid #fb535d35;
+  color:#ffb1b5;
+  font-size:10px;
+  line-height:1.7;
+  margin-top:12px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.stat {
+  background:#080f20;
+  border:1px solid var(--border);
+  padding:12px;
+  border-radius:11px;
+}
+
+.stat small {
+  color:var(--muted);
+  font-size:9px;
+  display:block;
+}
+
+.stat strong {
+  display:block;
+  color:var(--green);
+  font-size:17px;
+  margin-top:4px;
+}
+
+.history {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.history-item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px;
+  background:#080f20;
+  border:1px solid #24334a;
+  border-radius:10px;
+}
+
+.history-info {
+  flex:1;
+  min-width:0;
+}
+
+.history-info strong {
+  display:block;
+  font-size:11px;
+  overflow-wrap:anywhere;
+  color:#dbeafe;
+}
+
+.history-info small {
+  display:block;
+  font-size:9px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+  margin-top:3px;
+}
+
+.history-item button {
+  border:1px solid #38bdf855;
+  background:#38bdf812;
+  color:var(--blue);
+  padding:7px 9px;
+  border-radius:8px;
+  font-size:9px;
+  font-weight:700;
+}
+
+.empty-history {
+  text-align:center;
+  padding:20px;
+  color:var(--muted);
+  font-size:11px;
+}
+
 .message {
-  display:none; margin-top:8px; padding:8px; text-align:center;
-  border-radius:8px; font-size:10px; font-weight:600;
-  background:#123b32; color:#72f5c0; border:1px solid #22e69a44;
+  display:none;
+  margin-bottom:12px;
+  border-radius:10px;
+  padding:11px;
+  text-align:center;
+  font-size:10px;
+  background:#123b32;
+  border:1px solid #22e69a55;
+  color:#72f5c0;
 }
-.message.show { display:block; animation:appear .2s ease; }
-.message.error { color:#ff9da2; background:#471c27; border-color:#fb535d55; }
-@keyframes appear { from {opacity:0;transform:translateY(-4px)} to {opacity:1;transform:translateY(0)} }
-.browser { position:relative; flex:1 1 auto; min-height:0; display:flex; background:white; }
-.browser iframe { width:100%; height:100%; flex:1; min-height:0; border:0; background:#fff; }
-.empty {
-  position:absolute; inset:0; z-index:1; display:flex; align-items:center;
-  justify-content:center; flex-direction:column; gap:9px; color:#64748b;
-  background:#f8fafc; text-align:center; padding:25px; pointer-events:none;
+
+.message.show {
+  display:block;
 }
-.empty .shield { font-size:42px; }
-.empty strong { font-size:15px; color:#334155; }
-.empty p { font-size:11px; line-height:1.7; max-width:290px; }
+
+.message.error {
+  background:#471c27;
+  border-color:#fb535d55;
+  color:#ff9da2;
+}
+
 .footer {
-  flex:0 0 auto; padding:7px 10px; padding-bottom:max(7px,env(safe-area-inset-bottom));
-  background:#0a1122; border-top:1px solid var(--border); text-align:center;
-  color:#64748b; font-size:9px;
+  text-align:center;
+  padding:20px 5px 5px;
+  color:#64748b;
+  font-size:9px;
+  line-height:1.8;
 }
-.footer span { color:var(--green); font-weight:700; }
-.modal-backdrop {
-  display:none; position:fixed; inset:0; z-index:20; padding:18px;
-  background:#020617c9; align-items:center; justify-content:center;
+
+.footer span {
+  color:var(--green);
+  font-weight:700;
 }
-.modal-backdrop.open { display:flex; }
-.modal {
-  width:min(100%,520px); max-height:min(78vh,650px); overflow:hidden;
-  display:flex; flex-direction:column; background:#10182b;
-  border:1px solid #334155; border-radius:16px; box-shadow:0 20px 70px #0009;
-}
-.modal-head { display:flex; align-items:center; justify-content:space-between; padding:14px; border-bottom:1px solid var(--border); }
-.modal-head h2 { font-size:14px; }
-.close {
-  width:32px; height:32px; border:1px solid var(--border); border-radius:9px;
-  background:#17243a; color:white; font-size:17px;
-}
-.history-list { overflow:auto; padding:8px; }
-.history-row { display:flex; align-items:center; gap:8px; padding:9px; border-bottom:1px solid #24334a88; }
-.history-open {
-  flex:1; min-width:0; border:0; background:transparent; color:#dbeafe;
-  text-align:left; font-size:11px; overflow-wrap:anywhere;
-}
-.history-open small { display:block; color:var(--muted); margin-top:3px; }
-.history-delete {
-  border:1px solid #fb535d55; background:#fb535d16; color:#ff9298;
-  border-radius:8px; padding:6px 9px; font-size:10px;
-}
-.empty-history { padding:25px 12px; text-align:center; color:var(--muted); font-size:11px; }
-.modal-foot { padding:10px 14px; border-top:1px solid var(--border); color:var(--muted); font-size:9px; line-height:1.6; }
-@media(max-height:680px) {
-  .top { padding-top:7px; padding-bottom:7px; }
-  h1 { font-size:16px; }
-  .subtitle { display:none; }
-  .search { margin-top:7px; }
-  .search input { height:38px; }
-  .btn { min-height:33px; }
-  .status-panel { margin-top:6px; padding:6px 8px; }
-  .extra-buttons { margin-top:5px; }
-}
-@media(min-width:700px) {
-  .top { padding-left:30px; padding-right:30px; }
-  .search,.buttons,.extra-buttons,.status-panel,.message { max-width:900px; margin-left:auto; margin-right:auto; }
-  .search { margin-top:13px; }
-  h1 { font-size:23px; }
-}
+
 @media(max-width:360px) {
-  .btn { font-size:9px; }
-  .brand { font-size:10px; }
-  .live { font-size:8px; padding:5px 7px; }
+  h1 {font-size:21px}
+  .primary {padding:0 11px}
+  .brand {font-size:11px}
 }
 </style>
 </head>
+
 <body>
+<div class="container">
 
-<header class="top">
-  <div class="brand-row">
-    <div class="brand">✦ TAMA-ID <span class="version">/ LINK AMAN V3.1</span></div>
-    <div class="live"><i class="dot"></i> SIAP DIGUNAKAN</div>
-  </div>
-
-  <h1>🛡️ LINK <span>AMAN</span></h1>
-  <p class="subtitle">Smart Link Protection • Secure Navigation</p>
-
-  <form class="search" id="urlForm">
-    <input id="inputLink" type="text" placeholder="Masukkan link website..." autocomplete="url" autocapitalize="none" spellcheck="false" aria-label="Alamat website">
-    <button type="submit">BUKA ↗</button>
-  </form>
-
-  <div class="buttons">
-    <button class="btn back" id="backBtn" type="button" disabled>← KEMBALI</button>
-    <button class="btn forward" id="forwardBtn" type="button" disabled>MAJU →</button>
-    <button class="btn home" id="homeBtn" type="button" disabled>⌂ AWAL</button>
-    <button class="btn filter" id="filterBtn" type="button">🛡 FILTER ON</button>
-  </div>
-
-  <div class="extra-buttons">
-    <button class="extra" id="historyBtn" type="button">◷ RIWAYAT LINK</button>
-    <button class="extra" id="externalBtn" type="button">↗ BUKA TAB BARU</button>
-  </div>
-
-  <div class="status-panel">
-    <div class="status-item">SITUS AWAL<strong id="homeStatus">Belum ada</strong></div>
-    <div class="status-item">LINK SEKARANG<strong class="blue" id="currentStatus">Belum ada</strong></div>
-    <div class="status-item">JUMLAH RIWAYAT<strong id="historyStatus">0 link</strong></div>
-    <div class="status-item">URL DITOLAK<strong class="red" id="blockedStatus">0 kali</strong></div>
-  </div>
-
-  <div class="message" id="message" role="status" aria-live="polite"></div>
-</header>
-
-<main class="browser">
-  <div class="empty" id="empty">
-    <div class="shield">🛡️</div>
-    <strong>LINK AMAN PROTECTION</strong>
-    <p>Masukkan alamat website di atas untuk memulai. Beberapa situs tidak mengizinkan tampil di dalam iframe; gunakan Buka Tab Baru jika situs tidak bisa dimuat.</p>
-  </div>
-
-  <!--
-    Sandbox membatasi kemampuan halaman yang dimuat.
-    Jangan menambahkan allow-popups atau allow-top-navigation
-    kecuali memang memahami konsekuensi keamanannya.
-  -->
-  <iframe
-    id="frame"
-    title="Browser Link Aman"
-    sandbox="allow-scripts allow-forms allow-presentation"
-    referrerpolicy="no-referrer"
-    allow="autoplay; fullscreen; picture-in-picture"
-    loading="eager">
-  </iframe>
-</main>
-
-<footer class="footer">SECURED NAVIGATION • DEVELOPED BY <span>TAMA-ID</span></footer>
-
-<div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
-  <section class="modal">
-    <div class="modal-head">
-      <h2 id="historyTitle">◷ RIWAYAT LINK</h2>
-      <button class="close" id="closeHistory" type="button" aria-label="Tutup">×</button>
+  <header class="top">
+    <div class="brand">
+      ✦ TAMA-ID
+      <span class="version">/ V4.0</span>
     </div>
-    <div class="history-list" id="historyList"></div>
-    <div class="modal-foot">
-      Riwayat disimpan hanya di penyimpanan browser pada perangkat ini.
-      <br>
-      <button class="extra" id="clearHistoryBtn" type="button" style="margin-top:8px;width:100%">HAPUS SEMUA RIWAYAT</button>
+
+    <div class="status">
+      <i class="dot"></i>
+      SAFARI MODE
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="shield">🛡️</div>
+    <h1>LINK <span>AMAN</span></h1>
+    <p class="subtitle">SMART SAFARI LINK LAUNCHER</p>
+  </section>
+
+  <div class="message" id="message"></div>
+
+  <section class="card">
+    <div class="card-title">
+      <span>🌐</span> BUKA WEBSITE
+    </div>
+
+    <form id="urlForm">
+      <div class="input-wrap">
+        <input
+          id="urlInput"
+          type="text"
+          placeholder="Masukkan alamat website..."
+          autocomplete="url"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        >
+        <button class="primary" type="submit">
+          BUKA ↗
+        </button>
+      </div>
+    </form>
+
+    <div class="actions">
+      <button class="secondary action-green" id="homeBtn" type="button">
+        🏠 SITUS AWAL
+      </button>
+
+      <button class="secondary action-blue" id="copyBtn" type="button">
+        📋 SALIN LINK
+      </button>
+    </div>
+
+    <div class="note">
+      <strong>✓ SAFARI DIRECT MODE</strong><br>
+      Website dibuka langsung di Safari, bukan melalui iframe. Gunakan tombol kembali dan maju bawaan Safari saat menjelajahi website atau menonton video.
+    </div>
+
+    <div class="warning">
+      <strong>⚠️ PERLINDUNGAN FILTER</strong><br>
+      LINK AMAN memeriksa domain tujuan sebelum membuka link. Filter ini tidak dapat menyaring semua iklan atau pop-up yang berasal dari dalam website.
     </div>
   </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>📊</span> STATUS PERLINDUNGAN
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <small>TOTAL RIWAYAT</small>
+        <strong id="historyCount">0</strong>
+      </div>
+
+      <div class="stat">
+        <small>URL DITOLAK</small>
+        <strong id="blockedCount">0</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>🛡️</span> FILTER DOMAIN
+    </div>
+
+    <div class="actions">
+      <button class="secondary action-green" id="filterBtn" type="button">
+        FILTER: ON
+      </button>
+
+      <button class="secondary action-red" id="clearBtn" type="button">
+        HAPUS RIWAYAT
+      </button>
+    </div>
+
+    <div class="note">
+      Filter ON akan menolak navigasi langsung menuju domain yang tercantum dalam daftar blokir aplikasi.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>🕘</span> RIWAYAT WEBSITE
+    </div>
+
+    <div class="history" id="historyList">
+      <div class="empty-history">Belum ada riwayat website.</div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>LINK AMAN V4.0</div>
+    <div>SECURE LINK LAUNCHER</div>
+    <div>DEVELOPED BY <span>TAMA-ID</span></div>
+    <div>© 2026 TAMA-ID. All Rights Reserved.</div>
+  </footer>
+
 </div>
 
 <script>
 "use strict";
 
-/*
- * LINK AMAN V3.1 - TAMA-ID
- * Catatan: filter di halaman ini memeriksa URL tujuan utama.
- * Ini bukan pemblokir semua request iklan di dalam website.
- */
+/* =====================================
+   LINK AMAN V4.0
+   Developer: TAMA-ID
+===================================== */
 
-const $ = (id) => document.getElementById(id);
-const frame = $("frame");
-const input = $("inputLink");
+const $ = id => document.getElementById(id);
+
+const input = $("urlInput");
 const message = $("message");
-const empty = $("empty");
-const historyModal = $("historyModal");
 
 const STORAGE = {
-  home: "tama_v31_home",
-  history: "tama_v31_history",
-  blocked: "tama_v31_blocked",
-  filter: "tama_v31_filter"
+  history: "tama_v40_history",
+  home: "tama_v40_home",
+  blocked: "tama_v40_blocked",
+  filter: "tama_v40_filter"
 };
 
-const AD_DOMAINS = [
+/*
+  Daftar domain tujuan yang ditolak.
+  Ini bukan filter seluruh request iklan.
+*/
+
+const BLOCKED_DOMAINS = [
   "doubleclick.net",
   "googlesyndication.com",
   "googleadservices.com",
@@ -279,15 +530,15 @@ const AD_DOMAINS = [
   "trafficjunky.net"
 ];
 
+let historyData = [];
 let homeURL = "";
-let historyEntries = [];
-let historyIndex = -1;
-let blockedCount = 0;
-let filterActive = true;
-let messageTimer = null;
-let pendingNavigation = false;
+let blockedTotal = 0;
+let filterEnabled = true;
+let messageTimer;
 
-function storageGet(key, fallback) {
+/* STORAGE */
+
+function getStorage(key, fallback) {
   try {
     const value = localStorage.getItem(key);
     return value === null ? fallback : value;
@@ -296,383 +547,384 @@ function storageGet(key, fallback) {
   }
 }
 
-function storageSet(key, value) {
+function setStorage(key, value) {
   try {
     localStorage.setItem(key, value);
     return true;
   } catch {
-    showMessage("Penyimpanan browser tidak tersedia atau penuh.", true);
+    showMessage("Penyimpanan browser tidak tersedia.", true);
     return false;
   }
 }
 
+/* URL VALIDATION */
+
 function normalizeURL(value) {
   if (typeof value !== "string") return null;
-  let text = value.trim();
-  if (!text) return null;
 
-  // Hanya terima URL HTTP/HTTPS. Domain tanpa skema dianggap HTTPS.
-  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(text)) {
-    text = "https://" + text;
+  let urlText = value.trim();
+
+  if (!urlText) return null;
+
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(urlText)) {
+    urlText = "https://" + urlText;
   }
 
   try {
-    const url = new URL(text);
-    if (!["http:", "https:"].includes(url.protocol)) return null;
-    if (!url.hostname || !url.hostname.includes(".")) return null;
-    if (url.username || url.password) return null;
+    const url = new URL(urlText);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      return null;
+    }
+
+    if (!url.hostname || !url.hostname.includes(".")) {
+      return null;
+    }
+
+    if (url.username || url.password) {
+      return null;
+    }
+
     return url.href;
+
   } catch {
     return null;
   }
 }
 
-function isBlockedDomain(urlString) {
+/* DOMAIN FILTER */
+
+function isBlocked(urlText) {
   try {
-    const hostname = new URL(urlString).hostname.toLowerCase();
-    return AD_DOMAINS.some(domain =>
-      hostname === domain || hostname.endsWith("." + domain)
-    );
+    const hostname = new URL(urlText).hostname.toLowerCase();
+
+    return BLOCKED_DOMAINS.some(domain => {
+      return hostname === domain ||
+        hostname.endsWith("." + domain);
+    });
+
   } catch {
     return false;
   }
 }
 
-function showMessage(text, isError = false) {
+function rejectURL() {
+  blockedTotal++;
+
+  setStorage(STORAGE.blocked, String(blockedTotal));
+
+  updateStats();
+
+  showMessage(
+    "🛡️ LINK DITOLAK! Domain tersebut masuk daftar blokir.",
+    true
+  );
+}
+
+/* MESSAGE */
+
+function showMessage(text, error = false) {
   clearTimeout(messageTimer);
+
   message.textContent = text;
-  message.className = "message show" + (isError ? " error" : "");
+  message.className = "message show";
+
+  if (error) {
+    message.classList.add("error");
+  }
+
   messageTimer = setTimeout(() => {
     message.className = "message";
-  }, 3200);
+  }, 3500);
 }
 
-function shortHost(url) {
-  if (!url) return "Belum ada";
-  try { return new URL(url).hostname; }
-  catch { return "Alamat tersimpan"; }
-}
-
-function currentURL() {
-  return historyIndex >= 0 ? historyEntries[historyIndex] : "";
-}
+/* HISTORY */
 
 function saveHistory() {
-  storageSet(STORAGE.history, JSON.stringify(historyEntries));
+  setStorage(STORAGE.history, JSON.stringify(historyData));
 }
 
-function updateUI() {
-  $("homeStatus").textContent = shortHost(homeURL);
-  $("currentStatus").textContent = shortHost(currentURL());
-  $("historyStatus").textContent = historyEntries.length + " link";
-  $("blockedStatus").textContent = blockedCount + " kali";
+function addHistory(url) {
+  historyData = historyData.filter(item => item.url !== url);
 
-  $("backBtn").disabled = historyIndex <= 0;
-  $("forwardBtn").disabled = historyIndex < 0 || historyIndex >= historyEntries.length - 1;
-  $("homeBtn").disabled = !homeURL;
+  historyData.unshift({
+    url,
+    time: new Date().toISOString()
+  });
 
-  $("filterBtn").textContent = filterActive ? "🛡 FILTER ON" : "🛡 FILTER OFF";
-  $("filterBtn").classList.toggle("off", !filterActive);
-}
+  historyData = historyData.slice(0, 40);
 
-function rejectURL(url) {
-  blockedCount++;
-  storageSet(STORAGE.blocked, String(blockedCount));
-  updateUI();
-  showMessage("URL tujuan ditolak oleh filter domain.", true);
-}
-
-function navigate(url, options = {}) {
-  const { addHistory = true, setHome = false, quiet = false } = options;
-
-  if (filterActive && isBlockedDomain(url)) {
-    rejectURL(url);
-    return false;
-  }
-
-  if (setHome || !homeURL) {
-    homeURL = url;
-    storageSet(STORAGE.home, homeURL);
-  }
-
-  if (addHistory) {
-    // Jika pengguna kembali lalu membuka link baru, hapus cabang maju.
-    historyEntries = historyEntries.slice(0, historyIndex + 1);
-
-    // Jangan menambahkan duplikat berurutan.
-    if (historyEntries[historyEntries.length - 1] !== url) {
-      historyEntries.push(url);
-    }
-
-    // Batasi jumlah riwayat agar localStorage tidak terus membesar.
-    if (historyEntries.length > 50) historyEntries.shift();
-
-    historyIndex = historyEntries.length - 1;
-    saveHistory();
-  }
-
-  pendingNavigation = true;
-  input.value = url;
-  empty.style.display = "none";
-  frame.src = url;
-
-  updateUI();
-  if (!quiet) showMessage("Membuka " + shortHost(url));
-  return true;
-}
-
-function openFromInput() {
-  const url = normalizeURL(input.value);
-  if (!url) {
-    showMessage("Link tidak valid. Masukkan alamat HTTP atau HTTPS.", true);
-    return;
-  }
-  navigate(url, { addHistory:true });
-}
-
-function goBack() {
-  if (historyIndex <= 0) return;
-  const targetIndex = historyIndex - 1;
-  const target = historyEntries[targetIndex];
-
-  if (filterActive && isBlockedDomain(target)) {
-    rejectURL(target);
-    return;
-  }
-
-  historyIndex = targetIndex;
-  loadHistoryPosition();
-}
-
-function goForward() {
-  if (historyIndex < 0 || historyIndex >= historyEntries.length - 1) return;
-  const targetIndex = historyIndex + 1;
-  const target = historyEntries[targetIndex];
-
-  if (filterActive && isBlockedDomain(target)) {
-    rejectURL(target);
-    return;
-  }
-
-  historyIndex = targetIndex;
-  loadHistoryPosition();
-}
-
-function loadHistoryPosition() {
-  const url = currentURL();
-  if (!url) return;
-
-  pendingNavigation = true;
-  input.value = url;
-  empty.style.display = "none";
-  frame.src = url;
-  updateUI();
-  showMessage("Membuka " + shortHost(url));
-}
-
-function goHome() {
-  if (!homeURL) {
-    showMessage("Situs awal belum ditentukan.", true);
-    return;
-  }
-  navigate(homeURL, { addHistory:true });
-}
-
-function toggleFilter() {
-  filterActive = !filterActive;
-  storageSet(STORAGE.filter, String(filterActive));
-  updateUI();
-  showMessage(filterActive
-    ? "Filter domain tujuan diaktifkan."
-    : "Filter domain tujuan dinonaktifkan.");
-}
-
-function openExternal() {
-  const url = normalizeURL(input.value || currentURL());
-  if (!url) {
-    showMessage("Tidak ada alamat valid untuk dibuka.", true);
-    return;
-  }
-  if (filterActive && isBlockedDomain(url)) {
-    rejectURL(url);
-    return;
-  }
-
-  // Dipanggil langsung dari klik pengguna agar tidak dianggap pop-up otomatis.
-  const link = document.createElement("a");
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.style.display = "none";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  showMessage("Permintaan membuka tab baru dikirim ke browser.");
+  saveHistory();
+  renderHistory();
+  updateStats();
 }
 
 function renderHistory() {
-  const container = $("historyList");
-  container.replaceChildren();
+  const list = $("historyList");
 
-  if (!historyEntries.length) {
-    const emptyState = document.createElement("div");
-    emptyState.className = "empty-history";
-    emptyState.textContent = "Belum ada riwayat link.";
-    container.appendChild(emptyState);
+  list.replaceChildren();
+
+  if (!historyData.length) {
+    const empty = document.createElement("div");
+
+    empty.className = "empty-history";
+    empty.textContent = "Belum ada riwayat website.";
+
+    list.appendChild(empty);
     return;
   }
 
-  historyEntries.slice().reverse().forEach((url, reverseIndex) => {
-    const actualIndex = historyEntries.length - 1 - reverseIndex;
+  historyData.forEach(item => {
     const row = document.createElement("div");
-    row.className = "history-row";
+    row.className = "history-item";
 
-    const openButton = document.createElement("button");
-    openButton.type = "button";
-    openButton.className = "history-open";
+    const info = document.createElement("div");
+    info.className = "history-info";
 
-    const host = document.createElement("span");
-    host.textContent = shortHost(url);
+    const title = document.createElement("strong");
+    title.textContent = getHost(item.url);
 
     const detail = document.createElement("small");
-    detail.textContent = url;
+    detail.textContent = item.url;
 
-    openButton.append(host, detail);
-    openButton.addEventListener("click", () => {
-      if (filterActive && isBlockedDomain(url)) {
-        rejectURL(url);
-        return;
-      }
-      historyIndex = actualIndex;
-      loadHistoryPosition();
-      closeHistory();
+    info.append(title, detail);
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = "BUKA";
+
+    open.addEventListener("click", () => {
+      openWebsite(item.url);
     });
 
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "history-delete";
-    deleteButton.textContent = "Hapus";
-    deleteButton.addEventListener("click", () => {
-      const wasCurrent = actualIndex === historyIndex;
-      historyEntries.splice(actualIndex, 1);
-
-      if (actualIndex < historyIndex) historyIndex--;
-      else if (wasCurrent) historyIndex = Math.min(actualIndex, historyEntries.length - 1);
-
-      if (!historyEntries.length) historyIndex = -1;
-      saveHistory();
-      renderHistory();
-      updateUI();
-
-      if (wasCurrent) {
-        const next = currentURL();
-        if (next) loadHistoryPosition();
-        else {
-          frame.removeAttribute("src");
-          input.value = "";
-          empty.style.display = "flex";
-        }
-      }
-    });
-
-    row.append(openButton, deleteButton);
-    container.appendChild(row);
+    row.append(info, open);
+    list.appendChild(row);
   });
 }
 
-function openHistory() {
-  renderHistory();
-  historyModal.classList.add("open");
-  $("closeHistory").focus();
-}
-
-function closeHistory() {
-  historyModal.classList.remove("open");
-  $("historyBtn").focus();
-}
-
 function clearHistory() {
-  if (!confirm("Yakin ingin menghapus semua riwayat link?")) return;
-  historyEntries = [];
-  historyIndex = -1;
+  if (!confirm("Hapus semua riwayat website?")) return;
+
+  historyData = [];
+
   saveHistory();
   renderHistory();
-  updateUI();
-  frame.removeAttribute("src");
-  input.value = "";
-  empty.style.display = "flex";
-  showMessage("Semua riwayat link dihapus.");
+  updateStats();
+
+  showMessage("Riwayat berhasil dihapus.");
 }
 
-function restoreState() {
-  homeURL = normalizeURL(storageGet(STORAGE.home, "")) || "";
-  blockedCount = Math.max(0, Number(storageGet(STORAGE.blocked, "0")) || 0);
-  filterActive = storageGet(STORAGE.filter, "true") !== "false";
+/* WEBSITE */
 
+function getHost(url) {
   try {
-    const parsed = JSON.parse(storageGet(STORAGE.history, "[]"));
-    if (Array.isArray(parsed)) {
-      historyEntries = parsed
-        .filter(item => typeof item === "string")
-        .map(normalizeURL)
-        .filter(Boolean)
-        .slice(-50);
-    }
+    return new URL(url).hostname;
   } catch {
-    historyEntries = [];
+    return url;
   }
+}
 
-  historyIndex = historyEntries.length - 1;
+function openWebsite(url) {
+  const validURL = normalizeURL(url);
 
-  const params = new URLSearchParams(window.location.search);
-  const sharedURL = normalizeURL(params.get("url") || "");
-
-  if (sharedURL) {
-    navigate(sharedURL, { addHistory:true, quiet:true });
+  if (!validURL) {
+    showMessage("Alamat website tidak valid.", true);
     return;
   }
 
-  const last = currentURL();
-  if (last && !(filterActive && isBlockedDomain(last))) {
-    input.value = last;
-    empty.style.display = "none";
-    frame.src = last;
+  if (filterEnabled && isBlocked(validURL)) {
+    rejectURL();
+    return;
   }
 
-  updateUI();
+  /*
+    Simpan riwayat sebelum berpindah ke website.
+    Navigasi dilakukan pada tab Safari yang sama.
+    Tombol Back dan Forward browser akan mengelola
+    riwayat halaman sebenarnya.
+  */
+
+  addHistory(validURL);
+
+  input.value = validURL;
+
+  showMessage("Membuka " + getHost(validURL));
+
+  window.location.assign(validURL);
 }
 
-// Event form dan tombol
+/* FORM */
+
 $("urlForm").addEventListener("submit", event => {
   event.preventDefault();
-  openFromInput();
-});
-$("backBtn").addEventListener("click", goBack);
-$("forwardBtn").addEventListener("click", goForward);
-$("homeBtn").addEventListener("click", goHome);
-$("filterBtn").addEventListener("click", toggleFilter);
-$("externalBtn").addEventListener("click", openExternal);
-$("historyBtn").addEventListener("click", openHistory);
-$("closeHistory").addEventListener("click", closeHistory);
-$("clearHistoryBtn").addEventListener("click", clearHistory);
 
-historyModal.addEventListener("click", event => {
-  if (event.target === historyModal) closeHistory();
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && historyModal.classList.contains("open")) closeHistory();
+  const url = normalizeURL(input.value);
+
+  if (!url) {
+    showMessage(
+      "Masukkan alamat website HTTP atau HTTPS yang valid.",
+      true
+    );
+    return;
+  }
+
+  openWebsite(url);
 });
 
-// Load hanya memberi tahu bahwa dokumen iframe selesai memicu event load.
-// Karena lintas domain, alamat dan redirect di dalam iframe tidak dapat dibaca.
-frame.addEventListener("load", () => {
-  if (pendingNavigation) {
-    pendingNavigation = false;
-    empty.style.display = "none";
+/* HOMEPAGE */
+
+$("homeBtn").addEventListener("click", () => {
+  if (!homeURL) {
+    showMessage("Situs awal belum disimpan.", true);
+    return;
+  }
+
+  openWebsite(homeURL);
+});
+
+/* COPY */
+
+$("copyBtn").addEventListener("click", async () => {
+  const url = normalizeURL(input.value);
+
+  if (!url) {
+    showMessage("Masukkan link terlebih dahulu.", true);
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    showMessage("Link berhasil disalin.");
+  } catch {
+    input.focus();
+    input.select();
+
+    try {
+      document.execCommand("copy");
+      showMessage("Link berhasil disalin.");
+    } catch {
+      showMessage("Gagal menyalin link.", true);
+    }
   }
 });
 
-restoreState();
+/* FILTER */
+
+$("filterBtn").addEventListener("click", () => {
+  filterEnabled = !filterEnabled;
+
+  setStorage(
+    STORAGE.filter,
+    String(filterEnabled)
+  );
+
+  updateFilter();
+
+  showMessage(
+    filterEnabled
+      ? "Filter domain diaktifkan."
+      : "Filter domain dinonaktifkan."
+  );
+});
+
+function updateFilter() {
+  $("filterBtn").textContent = filterEnabled
+    ? "FILTER: ON"
+    : "FILTER: OFF";
+
+  $("filterBtn").classList.toggle(
+    "action-green",
+    filterEnabled
+  );
+
+  $("filterBtn").classList.toggle(
+    "action-red",
+    !filterEnabled
+  );
+}
+
+/* CLEAR */
+
+$("clearBtn").addEventListener("click", clearHistory);
+
+/* STATISTICS */
+
+function updateStats() {
+  $("historyCount").textContent = historyData.length;
+  $("blockedCount").textContent = blockedTotal;
+}
+
+/* RESTORE */
+
+function restore() {
+  homeURL = normalizeURL(
+    getStorage(STORAGE.home, "")
+  ) || "";
+
+  blockedTotal = Math.max(
+    0,
+    Number(getStorage(STORAGE.blocked, "0")) || 0
+  );
+
+  filterEnabled =
+    getStorage(STORAGE.filter, "true") !== "false";
+
+  try {
+    const saved = JSON.parse(
+      getStorage(STORAGE.history, "[]")
+    );
+
+    if (Array.isArray(saved)) {
+      historyData = saved
+        .filter(item =>
+          item &&
+          typeof item.url === "string"
+        )
+        .map(item => ({
+          url: normalizeURL(item.url),
+          time: item.time || ""
+        }))
+        .filter(item => item.url)
+        .slice(0, 40);
+    }
+
+  } catch {
+    historyData = [];
+  }
+
+  updateStats();
+  updateFilter();
+  renderHistory();
+
+  /*
+    Jika halaman dibuka kembali dengan parameter ?url=
+    aplikasi akan memeriksa dan membuka alamat tersebut.
+  */
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const sharedURL = params.get("url");
+
+  if (sharedURL) {
+    const valid = normalizeURL(sharedURL);
+
+    if (valid) {
+      input.value = valid;
+    }
+  }
+}
+
+restore();
+
+/*
+  Untuk mengatur situs awal:
+  Simpan alamat website pertama yang ingin dijadikan
+  homepage melalui developer console atau ubah nilai
+  STORAGE.home secara manual di localStorage.
+*/
+
 </script>
 </body>
 </html>
