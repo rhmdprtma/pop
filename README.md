@@ -73,6 +73,7 @@ Kamu juga bisa menjalankannya melalui hosting statis seperti GitHub Pages.
 ```text
 LINK-AMAN/
 │
+├── LICENSE
 ├── index.html
 └── README.md
 ```
