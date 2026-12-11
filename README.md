@@ -1,4 +1,3 @@
-
 <div align="center">
 
 # 🛡️ LINK AMAN
@@ -6,7 +5,7 @@
 
 **By Tama-ID**
 
-[![Version](https://img.shields.io/badge/version-3.1-00e676?style=for-the-badge)](https://github.com/rhmdprtma)
+[![Version](https://img.shields.io/badge/version-4.0-00e676?style=for-the-badge)](https://github.com/rhmdprtma)
 [![Platform](https://img.shields.io/badge/platform-Web-00bcd4?style=for-the-badge)](https://github.com/rhmdprtma)
 [![Language](https://img.shields.io/badge/language-HTML%20%7C%20CSS%20%7C%20JS-orange?style=for-the-badge)](https://github.com/rhmdprtma)
 
@@ -119,7 +118,7 @@ Jangan memasukkan informasi sensitif ke website yang tidak kamu percayai.
 
 <div align="center">
 
-**LINK AMAN V3.1**
+**LINK AMAN V4.0**
 
 *Built with HTML, CSS & JavaScript.*
 
