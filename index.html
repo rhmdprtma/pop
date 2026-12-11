@@ -106,7 +106,7 @@ h1 span { color:var(--green); }
 .empty .shield { font-size:42px; }
 .empty strong { font-size:15px; color:#334155; }
 .empty p { font-size:11px; line-height:1.7; max-width:290px; }
-/* V4.1 - CLICK GUARD */
+/* V4.2 - CLICK GUARD: Default MATI, hanya aktif kalau user nyalain */
 .click-guard {
   position:absolute; inset:0; z-index:10; display:none;
   align-items:center; justify-content:center; text-align:center;
@@ -122,14 +122,16 @@ h1 span { color:var(--green); }
 .click-guard-box small { display:block; color:#94a3b8; font-weight:500; margin-top:4px; }
 .unlock-bar {
   position:absolute; left:0; right:0; bottom:0; z-index:11;
-  display:flex; gap:8px; padding:8px; background:rgba(7,11,24,0.92);
+  display:none; gap:8px; padding:8px; background:rgba(7,11,24,0.92);
   border-top:1px solid #24334a; backdrop-filter:blur(6px);
 }
+.unlock-bar.show { display:flex; }
 .unlock-bar button {
   flex:1; border:1px solid #22e69a55; background:#22e69a18; color:#72f5c0;
   border-radius:10px; padding:10px 8px; font-size:11px; font-weight:800;
 }
-.unlock-bar button.locked-now { border-color:#fb535d55; background:#fb535d18; color:#ff9da2; }
+.unlock-bar button.locked-now { border-color:#fb535d55; background:#fb535d18; color:#ff9298; }
+.unlock-bar button.guard-off { border-color:#64748b55; background:#33415555; color:#cbd5e1; }
 .unlock-bar span {
   display:flex; align-items:center; justify-content:center;
   color:#94a3b8; font-size:10px; font-weight:600; padding:0 4px; white-space:nowrap;
@@ -196,12 +198,12 @@ h1 span { color:var(--green); }
 
 <header class="top">
   <div class="brand-row">
-    <div class="brand">✦ TAMA-ID <span class="version">/ LINK AMAN V4.1</span></div>
+    <div class="brand">✦ TAMA-ID <span class="version">/ LINK AMAN V4.2</span></div>
     <div class="live"><i class="dot"></i> SIAP DIGUNAKAN</div>
   </div>
 
   <h1>🛡️ LINK <span>AMAN</span></h1>
-  <p class="subtitle">In-App Browser • Auto-Bounce • Click-Guard • Popup Guard</p>
+  <p class="subtitle">In-App Browser • Auto-Bounce • Click-Guard Opsional</p>
 
   <form class="search" id="urlForm">
     <input id="inputLink" type="text" placeholder="Masukkan link website..." autocomplete="url" autocapitalize="none" spellcheck="false" aria-label="Alamat website">
@@ -216,7 +218,7 @@ h1 span { color:var(--green); }
 
   <div class="extra-buttons">
     <button class="extra" id="historyBtn" type="button">◷ RIWAYAT LINK</button>
-    <div class="extra protection-status" aria-label="Perlindungan aktif">🛡 POP-UP GUARD + AUTO-BOUNCE AKTIF</div>
+    <div class="extra protection-status" aria-label="Perlindungan aktif">🛡 AUTO-BOUNCE AKTIF • CLICK-GUARD MATI</div>
   </div>
 
   <div class="status-panel">
@@ -236,11 +238,6 @@ h1 span { color:var(--green); }
     <p>Masukkan link website untuk membukanya tetap di dalam LINK AMAN. Pop-up dan navigasi keluar yang dicegah oleh sandbox akan dibatasi. Beberapa situs mungkin menolak iframe.</p>
   </div>
 
-  <!--
-    Pengamanan V4.1: jangan menambahkan allow-popups,
-    allow-top-navigation, atau allow-top-navigation-by-user-activation.
-    Sandbox ini membatasi pop-up dan navigasi tingkat atas dari iframe.
-  -->
   <iframe
     id="frame"
     title="Browser Link Aman"
@@ -250,22 +247,22 @@ h1 span { color:var(--green); }
     loading="eager">
   </iframe>
 
-  <!-- V4.1 CLICK-GUARD: Perisai transparan di atas iframe -->
-  <div class="click-guard active" id="clickGuard">
+  <!-- V4.2 CLICK-GUARD: Default MATI, tidak mengganggu -->
+  <div class="click-guard" id="clickGuard">
     <div class="click-guard-box">
       🛡️ CLICK-GUARD AKTIF
-      <small>Klik di dalam situs dikunci agar iklan jebakan tidak ke-klik sembarangan.<br>Tekan tombol di bawah untuk buka kunci 5 detik.</small>
+      <small>Klik di dalam situs dikunci agar iklan jebakan tidak ke-klik sembarangan.<br>Tekan tombol di bawah untuk buka kunci 30 detik.</small>
     </div>
   </div>
 
-  <div class="unlock-bar" id="unlockBar" style="display:none">
-    <button id="unlockBtn" type="button">🔓 BUKA KUNCI KLIK (5 DETIK)</button>
-    <span id="unlockTimer">Terkunci</span>
-    <button id="lockNowBtn" type="button" class="locked-now">🔒 KUNCI LAGI</button>
+  <div class="unlock-bar" id="unlockBar">
+    <button id="guardToggleBtn" type="button" class="guard-off">🛡️ PERISAI: MATI</button>
+    <button id="unlockBtn" type="button" style="display:none">🔓 BUKA 30 DETIK</button>
+    <span id="unlockTimer">Bebas Klik</span>
   </div>
 </main>
 
-<footer class="footer">IN-APP NAVIGATION • AUTO-BOUNCE + CLICK-GUARD • DEVELOPED BY <span>TAMA-ID</span></footer>
+<footer class="footer">IN-APP NAVIGATION • AUTO-BOUNCE • DEVELOPED BY <span>TAMA-ID</span></footer>
 
 <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
   <section class="modal">
@@ -286,12 +283,12 @@ h1 span { color:var(--green); }
 "use strict";
 
 /*
- * LINK AMAN V4.1 - TAMA-ID - AUTO-BOUNCE + CLICK-GUARD
- * Catatan: filter di halaman ini memeriksa URL tujuan utama.
- * V4.1 menambahkan:
- * 1. Auto-Bounce: iframe yang load sendiri tanpa perintah dianggap iklan mental, ditendang balik.
- * 2. Click-Guard: perisai di atas iframe agar klik jebakan iklan tidak kena. Buka kunci hanya 5 detik.
- * Ini bukan pemblokir semua request iklan di dalam website.
+ * LINK AMAN V4.2 - TAMA-ID
+ * V4.2 Perbaikan UX:
+ * - Click-Guard DEFAULT MATI, tidak mengganggu lagi.
+ * - User yang nyalain sendiri kalau butuh.
+ * - Kalau dinyalain, buka kunci 30 detik (bukan 5 detik lagi).
+ * - Auto-Bounce tetap aktif di belakang layar, tidak mengganggu klik.
  */
 
 const $ = (id) => document.getElementById(id);
@@ -303,13 +300,13 @@ const historyModal = $("historyModal");
 const clickGuard = $("clickGuard");
 const unlockBar = $("unlockBar");
 const unlockBtn = $("unlockBtn");
-const lockNowBtn = $("lockNowBtn");
+const guardToggleBtn = $("guardToggleBtn");
 const unlockTimer = $("unlockTimer");
 
 const STORAGE = {
-  home: "tama_v41_home",
-  history: "tama_v41_history",
-  blocked: "tama_v41_blocked"
+  home: "tama_v42_home",
+  history: "tama_v42_history",
+  blocked: "tama_v42_blocked"
 };
 
 const AD_DOMAINS = [
@@ -365,14 +362,13 @@ const filterActive = true;
 let messageTimer = null;
 let pendingNavigation = false;
 
-// V4.1 - AUTO BOUNCE STATE
 let bounceCount = 0;
 let lastBounceTime = 0;
 
-// V4.1 - CLICK GUARD STATE
-let guardUnlockedUntil = 0;
+// V4.2 - CLICK GUARD STATE: Default MATI, tidak mengganggu
+let guardEnabled = false;
+let guardIsLocked = false;
 let guardCountdown = null;
-let guardIsLocked = true;
 
 function storageGet(key, fallback) {
   try {
@@ -397,12 +393,9 @@ function normalizeURL(value) {
   if (typeof value !== "string") return null;
   let text = value.trim();
   if (!text) return null;
-
-  // Hanya terima URL HTTP/HTTPS. Domain tanpa skema dianggap HTTPS.
   if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(text)) {
     text = "https://" + text;
   }
-
   try {
     const url = new URL(text);
     if (!["http:", "https:"].includes(url.protocol)) return null;
@@ -453,14 +446,34 @@ function updateUI() {
   $("currentStatus").textContent = shortHost(currentURL());
   $("historyStatus").textContent = historyEntries.length + " link";
   $("blockedStatus").textContent = (blockedCount + bounceCount) + " kali";
-
   $("backBtn").disabled = historyIndex <= 0;
   $("forwardBtn").disabled = historyIndex < 0 || historyIndex >= historyEntries.length - 1;
   $("homeBtn").disabled = !homeURL;
-
-  // Perlindungan tidak menyediakan tombol OFF agar tidak mudah dimatikan.
   const guard = document.querySelector(".protection-status");
-  if (guard) guard.textContent = "🛡 POP-UP GUARD + AUTO-BOUNCE AKTIF";
+  if (guard) guard.textContent = guardEnabled ? "🛡 AUTO-BOUNCE AKTIF • CLICK-GUARD AKTIF" : "🛡 AUTO-BOUNCE AKTIF • CLICK-GUARD MATI";
+  updateGuardUI();
+}
+
+function updateGuardUI() {
+  if (!guardToggleBtn) return;
+  if (!guardEnabled) {
+    guardToggleBtn.textContent = "🛡️ PERISAI: MATI";
+    guardToggleBtn.className = "guard-off";
+    if (unlockBtn) unlockBtn.style.display = "none";
+    if (unlockTimer) unlockTimer.textContent = "Bebas Klik";
+    if (clickGuard) clickGuard.classList.remove("active");
+    return;
+  }
+  guardToggleBtn.textContent = "🛡️ PERISAI: AKTIF";
+  guardToggleBtn.className = "";
+  if (unlockBtn) unlockBtn.style.display = "block";
+  if (guardIsLocked) {
+    if (clickGuard) clickGuard.classList.add("active");
+    if (unlockTimer) unlockTimer.textContent = "Terkunci";
+    if (unlockBtn) unlockBtn.textContent = "🔓 BUKA 30 DETIK";
+  } else {
+    if (clickGuard) clickGuard.classList.remove("active");
+  }
 }
 
 function rejectURL(url) {
@@ -472,41 +485,33 @@ function rejectURL(url) {
 
 function navigate(url, options = {}) {
   const { addHistory = true, setHome = false, quiet = false } = options;
-
   if (filterActive && isBlockedDomain(url)) {
     rejectURL(url);
     return false;
   }
-
   if (setHome || !homeURL) {
     homeURL = url;
     storageSet(STORAGE.home, homeURL);
   }
-
   if (addHistory) {
-    // Jika pengguna kembali lalu membuka link baru, hapus cabang maju.
     historyEntries = historyEntries.slice(0, historyIndex + 1);
-
-    // Jangan menambahkan duplikat berurutan.
     if (historyEntries[historyEntries.length - 1] !== url) {
       historyEntries.push(url);
     }
-
-    // Batasi jumlah riwayat agar localStorage tidak terus membesar.
     if (historyEntries.length > 50) historyEntries.shift();
-
     historyIndex = historyEntries.length - 1;
     saveHistory();
   }
-
-  // Setiap pindah halaman baru, kunci lagi click-guard biar aman
-  lockGuard(true);
-
+  // V4.2: Pindah halaman tidak otomatis ngunci. Kalau guard mati, ya tetap mati. Kalau guard aktif, kunci lagi.
+  if (guardEnabled) {
+    guardIsLocked = true;
+    if (guardCountdown) clearInterval(guardCountdown);
+    guardCountdown = null;
+  }
   pendingNavigation = true;
   input.value = url;
   empty.style.display = "none";
   frame.src = url;
-
   updateUI();
   if (!quiet) showMessage("Membuka di dalam LINK AMAN: " + shortHost(url));
   return true;
@@ -525,12 +530,10 @@ function goBack() {
   if (historyIndex <= 0) return;
   const targetIndex = historyIndex - 1;
   const target = historyEntries[targetIndex];
-
   if (filterActive && isBlockedDomain(target)) {
     rejectURL(target);
     return;
   }
-
   historyIndex = targetIndex;
   loadHistoryPosition();
 }
@@ -539,12 +542,10 @@ function goForward() {
   if (historyIndex < 0 || historyIndex >= historyEntries.length - 1) return;
   const targetIndex = historyIndex + 1;
   const target = historyEntries[targetIndex];
-
   if (filterActive && isBlockedDomain(target)) {
     rejectURL(target);
     return;
   }
-
   historyIndex = targetIndex;
   loadHistoryPosition();
 }
@@ -552,8 +553,11 @@ function goForward() {
 function loadHistoryPosition() {
   const url = currentURL();
   if (!url) return;
-
-  lockGuard(true);
+  if (guardEnabled) {
+    guardIsLocked = true;
+    if (guardCountdown) clearInterval(guardCountdown);
+    guardCountdown = null;
+  }
   pendingNavigation = true;
   input.value = url;
   empty.style.display = "none";
@@ -570,37 +574,46 @@ function goHome() {
   navigate(homeURL, { addHistory:true });
 }
 
-// V4.1 - CLICK GUARD FUNCTIONS
-function lockGuard(silent = false) {
-  guardIsLocked = true;
-  guardUnlockedUntil = 0;
-  if (guardCountdown) clearInterval(guardCountdown);
-  guardCountdown = null;
-  if (clickGuard) clickGuard.classList.add("active");
-  if (unlockTimer) unlockTimer.textContent = "Terkunci";
-  if (unlockBtn) unlockBtn.textContent = "🔓 BUKA KUNCI KLIK (5 DETIK)";
-  if (!silent) showMessage("Click-Guard dikunci lagi 🛡️");
+// V4.2 - CLICK GUARD: Hanya aktif kalau user mau
+function toggleGuard() {
+  guardEnabled = !guardEnabled;
+  if (!guardEnabled) {
+    guardIsLocked = false;
+    if (guardCountdown) clearInterval(guardCountdown);
+    guardCountdown = null;
+    if (clickGuard) clickGuard.classList.remove("active");
+    updateUI();
+    showMessage("Perisai dimatikan. Bebas klik seperti biasa.");
+  } else {
+    guardIsLocked = true;
+    if (clickGuard) clickGuard.classList.add("active");
+    updateUI();
+    showMessage("Perisai diaktifkan. Klik dikunci, pencet BUKA 30 DETIK kalau mau klik.");
+  }
 }
 
 function unlockGuard() {
+  if (!guardEnabled) return;
   if (!currentURL()) {
     showMessage("Buka situs dulu baru bisa buka kunci klik.", true);
     return;
   }
   guardIsLocked = false;
-  guardUnlockedUntil = Date.now() + 5000;
   if (clickGuard) clickGuard.classList.remove("active");
   if (guardCountdown) clearInterval(guardCountdown);
-
-  let remaining = 5;
+  let remaining = 30;
   if (unlockTimer) unlockTimer.textContent = "Terbuka: " + remaining + "d";
-  if (unlockBtn) unlockBtn.textContent = "⏳ TERBUKA - CEPAT KLIK!";
-
+  if (unlockBtn) unlockBtn.textContent = "⏳ TERBUKA - SANTAI KLIK!";
   guardCountdown = setInterval(() => {
     remaining--;
     if (remaining <= 0) {
-      lockGuard(true);
-      showMessage("Click-Guard ngunci lagi otomatis 🛡️");
+      guardIsLocked = true;
+      if (clickGuard) clickGuard.classList.add("active");
+      if (unlockTimer) unlockTimer.textContent = "Terkunci";
+      if (unlockBtn) unlockBtn.textContent = "🔓 BUKA 30 DETIK";
+      clearInterval(guardCountdown);
+      guardCountdown = null;
+      showMessage("Perisai ngunci lagi otomatis 🛡️");
     } else {
       if (unlockTimer) unlockTimer.textContent = "Terbuka: " + remaining + "d";
     }
@@ -610,7 +623,6 @@ function unlockGuard() {
 function renderHistory() {
   const container = $("historyList");
   container.replaceChildren();
-
   if (!historyEntries.length) {
     const emptyState = document.createElement("div");
     emptyState.className = "empty-history";
@@ -618,22 +630,17 @@ function renderHistory() {
     container.appendChild(emptyState);
     return;
   }
-
   historyEntries.slice().reverse().forEach((url, reverseIndex) => {
     const actualIndex = historyEntries.length - 1 - reverseIndex;
     const row = document.createElement("div");
     row.className = "history-row";
-
     const openButton = document.createElement("button");
     openButton.type = "button";
     openButton.className = "history-open";
-
     const host = document.createElement("span");
     host.textContent = shortHost(url);
-
     const detail = document.createElement("small");
     detail.textContent = url;
-
     openButton.append(host, detail);
     openButton.addEventListener("click", () => {
       if (filterActive && isBlockedDomain(url)) {
@@ -644,7 +651,6 @@ function renderHistory() {
       loadHistoryPosition();
       closeHistory();
     });
-
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "history-delete";
@@ -652,15 +658,12 @@ function renderHistory() {
     deleteButton.addEventListener("click", () => {
       const wasCurrent = actualIndex === historyIndex;
       historyEntries.splice(actualIndex, 1);
-
       if (actualIndex < historyIndex) historyIndex--;
       else if (wasCurrent) historyIndex = Math.min(actualIndex, historyEntries.length - 1);
-
       if (!historyEntries.length) historyIndex = -1;
       saveHistory();
       renderHistory();
       updateUI();
-
       if (wasCurrent) {
         const next = currentURL();
         if (next) loadHistoryPosition();
@@ -668,11 +671,10 @@ function renderHistory() {
           frame.removeAttribute("src");
           input.value = "";
           empty.style.display = "flex";
-          unlockBar.style.display = "none";
+          unlockBar.classList.remove("show");
         }
       }
     });
-
     row.append(openButton, deleteButton);
     container.appendChild(row);
   });
@@ -699,18 +701,15 @@ function clearHistory() {
   frame.removeAttribute("src");
   input.value = "";
   empty.style.display = "flex";
-  unlockBar.style.display = "none";
-  lockGuard(true);
+  unlockBar.classList.remove("show");
   showMessage("Semua riwayat link dihapus.");
 }
 
 function restoreState() {
-  homeURL = normalizeURL(storageGet(STORAGE.home, localStorage.getItem("tama_v40_home") || localStorage.getItem("tama_v31_home") || "")) || "";
-  blockedCount = Math.max(0, Number(storageGet(STORAGE.blocked, localStorage.getItem("tama_v40_blocked") || localStorage.getItem("tama_v31_blocked") || "0")) || 0);
-  // Proteksi selalu aktif pada V4.1. Tidak ada sakelar OFF.
-
+  homeURL = normalizeURL(storageGet(STORAGE.home, localStorage.getItem("tama_v41_home") || localStorage.getItem("tama_v40_home") || "")) || "";
+  blockedCount = Math.max(0, Number(storageGet(STORAGE.blocked, localStorage.getItem("tama_v41_blocked") || "0")) || 0);
   try {
-    const parsed = JSON.parse(storageGet(STORAGE.history, localStorage.getItem("tama_v40_history") || localStorage.getItem("tama_v31_history") || "[]"));
+    const parsed = JSON.parse(storageGet(STORAGE.history, localStorage.getItem("tama_v41_history") || "[]"));
     if (Array.isArray(parsed)) {
       historyEntries = parsed
         .filter(item => typeof item === "string")
@@ -721,30 +720,24 @@ function restoreState() {
   } catch {
     historyEntries = [];
   }
-
   historyIndex = historyEntries.length - 1;
-
   const params = new URLSearchParams(window.location.search);
   const sharedURL = normalizeURL(params.get("url") || "");
-
   if (sharedURL) {
     navigate(sharedURL, { addHistory:true, quiet:true });
     return;
   }
-
   const last = currentURL();
   if (last && !(filterActive && isBlockedDomain(last))) {
     pendingNavigation = true;
     input.value = last;
     empty.style.display = "none";
     frame.src = last;
-    unlockBar.style.display = "flex";
+    unlockBar.classList.add("show");
   }
-
   updateUI();
 }
 
-// Event form dan tombol
 $("urlForm").addEventListener("submit", event => {
   event.preventDefault();
   openFromInput();
@@ -755,10 +748,10 @@ $("homeBtn").addEventListener("click", goHome);
 $("historyBtn").addEventListener("click", openHistory);
 $("closeHistory").addEventListener("click", closeHistory);
 $("clearHistoryBtn").addEventListener("click", clearHistory);
+if (guardToggleBtn) guardToggleBtn.addEventListener("click", toggleGuard);
 if (unlockBtn) unlockBtn.addEventListener("click", unlockGuard);
-if (lockNowBtn) lockNowBtn.addEventListener("click", () => lockGuard(false));
 if (clickGuard) clickGuard.addEventListener("click", () => {
-  showMessage("Click-Guard aktif! Pencet BUKA KUNCI KLIK dulu di bawah.", true);
+  showMessage("Perisai aktif! Pencet BUKA 30 DETIK dulu di bawah.", true);
 });
 
 historyModal.addEventListener("click", event => {
@@ -768,25 +761,15 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && historyModal.classList.contains("open")) closeHistory();
 });
 
-// V4.1 - AUTO BOUNCE LOGIC (DIBALIKIN + LEBIH GALAK)
-// Karena lintas domain kita tidak bisa membaca URL di dalam iframe,
-// tapi kita bisa mendeteksi KAPAN iframe load tanpa perintah kita.
-// Kalau pendingNavigation = false tapi iframe tiba-tiba load,
-// berarti situs di dalam mencoba mental sendiri ke iklan.
-// Langsung tendang balik ke URL aman terakhir.
 frame.addEventListener("load", () => {
   if (pendingNavigation) {
     pendingNavigation = false;
     empty.style.display = "none";
-    // Kalau ada situs yang kebuka, tampilin bar buka kunci
-    if (currentURL()) unlockBar.style.display = "flex";
+    if (currentURL()) unlockBar.classList.add("show");
     return;
   }
-
-  // Load dadakan tanpa perintah = iklan mental
   const now = Date.now();
   const safeURL = currentURL();
-
   if (safeURL && now - lastBounceTime > 800) {
     lastBounceTime = now;
     bounceCount++;
