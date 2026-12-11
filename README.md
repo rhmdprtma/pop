@@ -1,3 +1,4 @@
+
 <div align="center">
 
 # 🛡️ LINK AMAN
@@ -5,9 +6,9 @@
 
 **By Tama-ID**
 
-[![Version](https://img.shields.io/badge/version-3.1-00e676?style=for-the-badge)](https://github.com/tamayana)
-[![Platform](https://img.shields.io/badge/platform-Web-00bcd4?style=for-the-badge)](https://github.com/tamayana)
-[![Language](https://img.shields.io/badge/language-HTML%20%7C%20CSS%20%7C%20JS-orange?style=for-the-badge)](https://github.com/tamayana)
+[![Version](https://img.shields.io/badge/version-3.1-00e676?style=for-the-badge)](https://github.com/rhmdprtma)
+[![Platform](https://img.shields.io/badge/platform-Web-00bcd4?style=for-the-badge)](https://github.com/rhmdprtma)
+[![Language](https://img.shields.io/badge/language-HTML%20%7C%20CSS%20%7C%20JS-orange?style=for-the-badge)](https://github.com/rhmdprtma)
 
 *A simple web-based link opener with basic URL filtering.*
 
@@ -42,7 +43,7 @@ LINK AMAN dibuat menggunakan HTML, CSS, dan JavaScript dalam satu file sehingga 
 | HTML5 | Struktur aplikasi |
 | CSS3 | Tampilan dan desain |
 | JavaScript | Logika dan fitur aplikasi |
-| LocalStorage | Penyimpanan lokal browser |
+| LocalStorage | Penyimpanan lokal |
 | iframe | Menampilkan website |
 
 ## 🚀 Cara Menggunakan
@@ -108,7 +109,9 @@ Jangan memasukkan informasi sensitif ke website yang tidak kamu percayai.
 
 **Creator & Developer**
 
-[![GitHub](https://img.shields.io/badge/GitHub-Tama--ID-181717?style=for-the-badge&logo=github)](https://github.com/tamayana)
+[![GitHub](https://img.shields.io/badge/GitHub-rhmdprtma-181717?style=for-the-badge&logo=github)](https://github.com/rhmdprtma)
+
+[Visit GitHub Profile](https://github.com/rhmdprtma)
 
 </div>
 
@@ -120,6 +123,6 @@ Jangan memasukkan informasi sensitif ke website yang tidak kamu percayai.
 
 *Built with HTML, CSS & JavaScript.*
 
-© Tama-ID. All Rights Reserved.
+© 2026 Tama-ID. All Rights Reserved.
 
 </div>
